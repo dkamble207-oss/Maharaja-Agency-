@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAHARAJA AGENCY Billing</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:15px;color:#222}
+header{background:#7b1717;color:white;text-align:center;padding:20px;border-radius:12px}
+.container{max-width:750px;margin:18px auto;background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #ddd}
+h2{color:#7b1717}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#7b1717;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#333}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #ddd;padding:9px;text-align:left}
+th{background:#eee}
+.total{text-align:right;font-size:21px;font-weight:bold;margin-top:15px}
+@media print{
+.no-print{display:none!important}
+body{background:white;padding:0}
+.container{box-shadow:none;margin:0;max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MAHARAJA AGENCY</h1>
+<p>Billing & Business Management System</p>
+</header>
+
+<div class="container">
+<h2>Sales Bill / विक्री बिल</h2>
+
+<label>शाखा निवडा</label>
+<select id="branch">
+<option>छत्रपती शिवाजी महाराज चौक</option>
+<option>कॉलेज चौक</option>
+<option>सावरकर चौक</option>
+</select>
+
+<label>ग्राहकाचे नाव</label>
+<input id="customer" placeholder="ग्राहकाचे नाव">
+
+<label>मोबाईल नंबर</label>
+<input id="mobile" placeholder="मोबाईल नंबर" type="tel">
+
+<div class="no-print">
+<h3>वस्तू जोडा</h3>
+<input id="product" placeholder="वस्तूचे नाव">
+<input id="price" type="number" min="0" placeholder="दर (₹)">
+<input id="qty" type="number" min="0.001" step="0.001" placeholder="प्रमाण">
+<button onclick="addItem()">+ वस्तू जोडा</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>वस्तू</th>
+<th>दर</th>
+<th>प्रमाण</th>
+<th>रक्कम</th>
+</tr>
+</thead>
+<tbody id="items"></tbody>
+</table>
+
+<div class="total">
+एकूण: ₹<span id="total">0.00</span>
+</div>
+
+<label>पेमेंट प्रकार</label>
+<select id="payment">
+<option>रोख</option>
+<option>UPI</option>
+<option>कार्ड</option>
+<option>उधार</option>
+</select>
+
+<div class="no-print">
+<button onclick="saveBill()">बिल सेव्ह करा</button>
+<button onclick="window.print()">बिल प्रिंट / PDF</button>
+<button class="secondary" onclick="newBill()">नवीन बिल</button>
+</div>
+
+<p style="text-align:center;color:#777">
+धन्यवाद! पुन्हा भेट द्या.
+</p>
+</div>
+
+<script>
+let cart=[];
+function addItem(){
+ const name=document.getElementById('product').value.trim();
+ const price=Number(document.getElementById('price').value);
+ const qty=Number(document.getElementById('qty').value);
+ if(!name || price<=0 || qty<=0){
+ alert('वस्तू, योग्य दर आणि प्रमाण भरा.');
+ return;
+ }
+ cart.push({name,price,qty});
+ document.getElementById('product').value='';
+ document.getElementById('price').value='';
+ document.getElementById('qty').value='';
+ render();
+}
+function render(){
+ const tbody=document.getElementById('items');
+ tbody.innerHTML='';
+ let total=0;
+ cart.forEach(item=>{
+ const amount=item.price*item.qty;
+ total+=amount;
+ const tr=document.createElement('tr');
+ [item.name,item.price.toFixed(2),item.qty,amount.toFixed(2)].forEach(value=>{
+ const td=document.createElement('td');
+ td.textContent=value;
+ tr.appendChild(td);
+ });
+ tbody.appendChild(tr);
+ });
+ document.getElementById('total').textContent=total.toFixed(2);
+}
+function saveBill(){
+ if(cart.length===0){alert('आधी वस्तू जोडा.');return;}
+ const bill={
+ number:Date.now(),
+ date:new Date().toLocaleString('en-IN'),
+ branch:document.getElementById('branch').value,
+ customer:document.getElementById('customer').value,
+ mobile:document.getElementById('mobile').value,
+ payment:document.getElementById('payment').value,
+ items:cart,
+ total:cart.reduce((sum,i)=>sum+i.price*i.qty,0)
+ };
+ const bills=JSON.parse(localStorage.getItem('maharajaBills')||'[]');
+ bills.push(bill);
+ localStorage.setItem('maharajaBills',JSON.stringify(bills));
+ alert('बिल सेव्ह झाले! बिल क्रमांक: '+bill.number);
+}
+function newBill(){
+ if(cart.length && !confirm('नवीन बिल सुरू करायचे?'))return;
+ cart=[];
+ document.getElementById('customer').value='';
+ document.getElementById('mobile').value='';
+ render();
+}
+</script>
+</body>
+</html>
